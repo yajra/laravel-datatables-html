@@ -1,6 +1,6 @@
 <?php
 
-namespace Yajra\DataTables\Html\Tests;
+namespace Yajra\DataTables\Html\Tests\Html\Builder;
 
 use InvalidArgumentException;
 use Livewire\Exceptions\ComponentNotFoundException;
@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Yajra\DataTables\Html\Builder;
 use Yajra\DataTables\Html\Enums\LayoutPosition;
 use Yajra\DataTables\Html\Layout;
+use Yajra\DataTables\Html\Tests\TestCase;
 use Yajra\DataTables\Html\Tests\TestComponents\TestInlineView;
 use Yajra\DataTables\Html\Tests\TestComponents\TestLivewire;
 use Yajra\DataTables\Html\Tests\TestComponents\TestView;
@@ -194,11 +195,11 @@ class LayoutTest extends TestCase
 
         $builder->layout(fn (Layout $layout) => $layout
             ->addView(
-                view: new TestView(),
+                view: new TestView,
                 layoutPosition: LayoutPosition::Top,
             )
             ->addView(
-                view: new TestInlineView(),
+                view: new TestInlineView,
                 layoutPosition: LayoutPosition::Bottom,
             )
             ->addView(
@@ -212,12 +213,12 @@ class LayoutTest extends TestCase
                 order: 2
             )
             ->addView(
-                view: (new TestView())->render(),
+                view: (new TestView)->render(),
                 layoutPosition: LayoutPosition::Top,
                 order: 3
             )
             ->addView(
-                view: (new TestInlineView())->render(),
+                view: (new TestInlineView)->render(),
                 layoutPosition: LayoutPosition::Bottom,
                 order: 4
             )

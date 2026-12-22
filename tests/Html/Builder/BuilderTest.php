@@ -1,6 +1,6 @@
 <?php
 
-namespace Yajra\DataTables\Html\Tests;
+namespace Yajra\DataTables\Html\Tests\Html\Builder;
 
 use Illuminate\Support\HtmlString;
 use PHPUnit\Framework\Attributes\Test;
@@ -9,6 +9,7 @@ use Yajra\DataTables\Html\Column;
 use Yajra\DataTables\Html\ColumnDefinition;
 use Yajra\DataTables\Html\ColumnDefinitions;
 use Yajra\DataTables\Html\Editor\Editor;
+use Yajra\DataTables\Html\Tests\TestCase;
 
 class BuilderTest extends TestCase
 {
@@ -97,10 +98,10 @@ class BuilderTest extends TestCase
         $this->assertEquals($expected, $table);
 
         $script = $builder->scripts()->toHtml();
-        $expected = '<script type="text/javascript">$(function(){window.LaravelDataTables=window.LaravelDataTables||{};window.LaravelDataTables["foo-table"]=$("#foo-table").DataTable({"serverSide":true,"processing":true,"ajax":"","columns":[{"data":"foo","name":"foo","title":"Foo","orderable":true,"searchable":true},{"data":"baz","name":"baz","title":"Baz","orderable":true,"searchable":true}]});});</script>';
+        $expected = '<script type="text/javascript">document.addEventListener("DOMContentLoaded",function(){window.LaravelDataTables=window.LaravelDataTables||{};window.LaravelDataTables["foo-table"]=$("#foo-table").DataTable({"serverSide":true,"processing":true,"ajax":"","columns":[{"data":"foo","name":"foo","title":"Foo","orderable":true,"searchable":true},{"data":"baz","name":"baz","title":"Baz","orderable":true,"searchable":true}]});});</script>';
         $this->assertEquals($expected, $script);
 
-        $expected = '$(function(){window.LaravelDataTables=window.LaravelDataTables||{};window.LaravelDataTables["foo-table"]=$("#foo-table").DataTable({"serverSide":true,"processing":true,"ajax":"","columns":[{"data":"foo","name":"foo","title":"Foo","orderable":true,"searchable":true},{"data":"baz","name":"baz","title":"Baz","orderable":true,"searchable":true}]});});';
+        $expected = 'document.addEventListener("DOMContentLoaded",function(){window.LaravelDataTables=window.LaravelDataTables||{};window.LaravelDataTables["foo-table"]=$("#foo-table").DataTable({"serverSide":true,"processing":true,"ajax":"","columns":[{"data":"foo","name":"foo","title":"Foo","orderable":true,"searchable":true},{"data":"baz","name":"baz","title":"Baz","orderable":true,"searchable":true}]});});';
         $this->assertEquals($expected, $builder->generateScripts()->toHtml());
     }
 
@@ -286,5 +287,62 @@ class BuilderTest extends TestCase
             Editor::make('edit'),
         ]);
         $this->assertCount(2, $builder->getEditors());
+    }
+
+    #[Test]
+    public function it_ignores_unauthorized_columns(): void
+    {
+        $builder = $this->getHtmlBuilder();
+
+        $builder->columns([
+            Column::makeIf(false)
+                ->title('unauthorized_column'),
+
+            Column::make('authorized_column'),
+        ]);
+
+        $this->assertCount(1, $builder->getColumns());
+    }
+
+    #[Test]
+    public function it_can_set_template_data(): void
+    {
+        $builder = $this->getHtmlBuilder()
+            ->addScript('test-builder-script')
+            ->setTemplateData(['message' => 'Test Message']);
+
+        $this->assertStringContainsString(
+            "console.log({ tableId: 'noneset', message: 'Test Message' });",
+            $builder->generateScripts()->toHtml()
+        );
+
+        $builder
+            ->setTableId('my-table')
+            ->setTemplateData(fn (Builder $builder): array => [
+                'tableId' => $builder->getTableId(),
+                'message' => 'Set Template Data Using Callback',
+            ]);
+
+        $this->assertStringContainsString(
+            "console.log({ tableId: 'my-table', message: 'Set Template Data Using Callback' });",
+            $builder->generateScripts()->toHtml()
+        );
+    }
+
+    #[Test]
+    public function it_can_set_column_default_content(): void
+    {
+        $builder = $this->getHtmlBuilder();
+
+        $builder->columns([
+            Column::make('name'),
+            Column::make('email')->defaultContent('N/A'),
+            Column::make('age')->defaultContent('<button>&lt;18</button>'),
+        ]);
+
+        $this->assertCount(3, $builder->getColumns());
+        $this->assertNull($builder->getColumns()[0]->defaultContent);
+        $this->assertEquals('N/A', $builder->getColumns()[1]->defaultContent);
+        $this->assertEquals('<button>&lt;18</button>', $builder->getColumns()[2]->defaultContent);
     }
 }

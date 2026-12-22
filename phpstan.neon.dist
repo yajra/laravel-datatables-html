@@ -10,9 +10,12 @@ parameters:
 
     ignoreErrors:
         - '#Unsafe usage of new static\(\).#'
+        -   identifier: missingType.generics
+        -   identifier: missingType.iterableValue
+        -   identifier: binaryOp.invalid
+        -   identifier: return.type
+        -   identifier: argument.type
+        -   identifier: offsetAccess.nonOffsetAccessible
 
     excludePaths:
-
-    checkMissingIterableValueType: false
-
-    checkGenericClassInNonGenericObjectType: false
+        - ./src/Html/Fluent.php

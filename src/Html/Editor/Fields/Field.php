@@ -5,10 +5,11 @@ namespace Yajra\DataTables\Html\Editor\Fields;
 use Closure;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder as QueryBuilder;
-use Illuminate\Support\Fluent;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Macroable;
+use Yajra\DataTables\Html\Fluent;
 use Yajra\DataTables\Html\HasAuthorizations;
 
 /**
@@ -105,7 +106,7 @@ class Field extends Fluent
     /**
      * Get options from a model.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder|class-string<\Illuminate\Database\Eloquent\Model>  $model
+     * @param  Builder|class-string<Model>  $model
      * @return $this
      */
     public function modelOptions(Builder|string $model, string $value, string $key = 'id'): static
@@ -386,5 +387,18 @@ class Field extends Fluent
         $this->attributes['className'] = $className;
 
         return $this;
+    }
+
+    /**
+     * Add a format to indicate if a field is required.
+     *
+     * @return $this
+     */
+    public function required(bool $required = true): static
+    {
+        $requiredFieldHtml = $required ? '<span class="text-red-500">*</span>' : '';
+        $label = $this->get('label');
+
+        return $this->label(($label ?? '').' '.$requiredFieldHtml);
     }
 }

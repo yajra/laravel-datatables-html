@@ -17,16 +17,15 @@
         }
     ],
     "require": {
-        "php": "^8.2",
         "ext-json": "*",
-        "yajra/laravel-datatables-oracle": "^11.0"
+        "yajra/laravel-datatables-oracle": "^13.0"
     },
     "require-dev": {
-        "larastan/larastan": "^2.9.1",
-        "orchestra/testbench": "^9",
-        "laravel/pint": "^1.14",
-        "rector/rector": "^1.0",
-        "livewire/livewire": "^3.4"
+        "larastan/larastan": "^3.1",
+        "orchestra/testbench": "^11",
+        "laravel/pint": "^1.21",
+        "rector/rector": "^2.0",
+        "livewire/livewire": "^3.4|^4.0"
     },
     "suggest": {
         "laravel/livewire": "Required for Livewire layout support."
@@ -43,7 +42,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-master": "11.0-dev"
+            "dev-master": "13.x-dev"
         },
         "laravel": {
             "providers": [
