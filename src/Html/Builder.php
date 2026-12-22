@@ -194,12 +194,13 @@ class Builder
         $tableHtml .= '<thead'.($this->getTheadClass() ?? '').'>';
         $tableHtml .= '<tr>'.implode('', $th).'</tr>'.$searchHtml.'</thead>';
 
-        if ($this->attributes['serverSide'] === false) {
+        if (($this->attributes['serverSide'] ?? null) === false) {
             $tableHtml .= '<tbody>';
             foreach ($this->getRows() as $row) {
-                $tableHtml .= '<tr>';
+                $tableHtml .= '<tr'.$this->html->attributes($row->get('attributes', [])).'>';
                 foreach ($this->getColumns() as $column) {
-                    $tableHtml .= '<td>'.$row->getCellContentForColumn($column).'</td>';
+                    $cell = $row->getCell($column);
+                    $tableHtml .= '<td'.$this->html->attributes($cell?->get('attributes', []) ?? []).'>'.$cell?->toHtml().'</td>';
                 }
                 $tableHtml .= '</tr>';
             }

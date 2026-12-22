@@ -2,74 +2,85 @@
 
 namespace Yajra\DataTables\Html;
 
-use Illuminate\Support\Fluent;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Fluent;
 
 /**
- * @property string $content
- * @method content($content)
+ * A static (client-side) row, rendered into the table body when serverSide is false.
+ *
+ * @property array<string, mixed> $attributes
  */
 class Row extends Fluent
 {
-    public function __construct(array $attributes = [], array $cells = [])
+    /**
+     * @var Collection<string, Cell>
+     */
+    protected Collection $cells;
+
+    /**
+     * @param  array<string, mixed>  $attributes  HTML attributes of the <tr>
+     * @param  array<array-key, mixed>|Collection<array-key, mixed>  $cells  cells keyed by column data, or Cell instances
+     */
+    public function __construct(array $attributes = [], array|Collection $cells = [])
     {
-        $attributes['attributes'] ??= [];
+        parent::__construct(['attributes' => $attributes]);
 
-        $this->buildCells($cells);
-
-        parent::__construct($attributes);
+        $this->cells($cells);
     }
 
     /**
-     * Make a new column instance.
+     * Make a new row instance.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @param  array<array-key, mixed>|Collection<array-key, mixed>  $cells
      */
-    public static function make(array $attributes = [], array $cells = []): static
+    public static function make($attributes = [], array|Collection $cells = []): static
     {
-        return new static($attributes, $cells);
+        // Untyped like Fluent::make(), which this overrides.
+        return new static((array) $attributes, $cells);
     }
 
-    public function cells($cells): static
+    /**
+     * Set the cells: Cell instances, arrays with column/content/attributes, or scalars keyed by column data.
+     *
+     * @param  array<array-key, mixed>|Collection<array-key, mixed>  $cells
+     * @return $this
+     */
+    public function cells(array|Collection $cells): static
     {
-        $this->cells = collect($cells);
-
-        return $this;
-    }
-
-    protected function buildCells(array $cells): static
-    {
-        $this->cells = new Collection;
+        $built = new Collection;
 
         foreach ($cells as $key => $value) {
-            if (! is_a($value, Cell::class)) {
-                if (is_array($value)) {
-                    $cellAttributes = array_merge($value, [
-                        'column' => $value['column'] ?? $key,
-                        'content' => $value['content'] ?? null,
-                    ]);
-                } else {
-                    $cellAttributes = [
-                        'column' => $key,
-                        'content' => $value,
-                    ];
-                }
-
-                $this->cells->push(new Cell($cellAttributes));
+            if ($value instanceof Cell) {
+                $built->push($value);
+            } elseif (is_array($value)) {
+                $built->push(new Cell(array_merge($value, [
+                    'column' => $value['column'] ?? $key,
+                    'content' => $value['content'] ?? null,
+                ])));
             } else {
-                $this->cells->push($value);
+                $built->push(new Cell(['column' => $key, 'content' => $value]));
             }
         }
 
-        $this->cells = $this->cells->keyBy('column');
+        $this->cells = $built->keyBy('column');
 
         return $this;
     }
 
-    public function getCellContentForColumn(Column $column): mixed
+    /**
+     * The cell for a column, matched by the column's data.
+     */
+    public function getCell(Column $column): ?Cell
     {
-        if ($this->cells->has($column->data)) {
-            return $this->cells->get($column->data)->content;
-        }
+        return $this->cells->get($column->data);
+    }
 
-        return null;
+    /**
+     * @return Collection<string, Cell>
+     */
+    public function getCells(): Collection
+    {
+        return $this->cells;
     }
 }

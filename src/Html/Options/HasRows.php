@@ -2,7 +2,6 @@
 
 namespace Yajra\DataTables\Html\Options;
 
-use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Collection;
 use Yajra\DataTables\Html\Row;
 
@@ -12,18 +11,19 @@ use Yajra\DataTables\Html\Row;
 trait HasRows
 {
     /**
-     * Set columns option value.
+     * Set the static rows rendered into the table body when serverSide is false.
      *
+     * Each row is a Row, an array of cells keyed by column data, or an array with "cells" and "attributes".
+     *
+     * @param  array<array-key, mixed>  $rows
      * @return $this
-     *
-     * @see https://datatables.net/reference/option/columns
      */
     public function rows(array $rows): static
     {
         $this->rows = new Collection;
 
         foreach ($rows as $key => $value) {
-            if (! is_a($value, Row::class)) {
+            if (! $value instanceof Row) {
                 if (array_key_exists('cells', $value)) {
                     $cells = $value['cells'];
                     $attributes = $value['attributes'] ?? [];
@@ -41,9 +41,13 @@ trait HasRows
         return $this;
     }
 
+    /**
+     * @param  Collection<array-key, Row>|array<array-key, Row>  $rows
+     * @return $this
+     */
     public function setRows(Collection|array $rows): static
     {
-        $this->rows = collect($rows);
+        $this->rows = collect($rows)->values();
 
         return $this;
     }
@@ -51,7 +55,7 @@ trait HasRows
     /**
      * Get collection of rows.
      *
-     * @return \Illuminate\Support\Collection<array-key, array>
+     * @return Collection<int, Row>
      */
     public function getRows(): Collection
     {
