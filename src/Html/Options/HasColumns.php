@@ -4,6 +4,7 @@ namespace Yajra\DataTables\Html\Options;
 
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Collection;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Column;
 
 /**
@@ -13,6 +14,11 @@ use Yajra\DataTables\Html\Column;
  */
 trait HasColumns
 {
+    /**
+     * An explicit selection can be empty after checking column permissions.
+     */
+    public bool $columnsConfigured = false;
+
     /**
      * Set columnDefs option value.
      *
@@ -74,6 +80,7 @@ trait HasColumns
      */
     public function columns(array $columns): static
     {
+        $this->columnsConfigured = true;
         $this->collection = new Collection;
 
         foreach ($columns as $key => $value) {
@@ -170,6 +177,16 @@ trait HasColumns
     }
 
     /**
+     * Register server-side callbacks from the configured columns.
+     */
+    public function applyColumnCallbacks(DataTableAbstract $dataTable): void
+    {
+        foreach ($this->getColumns() as $column) {
+            $column->applyCallbacks($dataTable);
+        }
+    }
+
+    /**
      * Remove column by name.
      *
      * @param  array  $names
@@ -178,6 +195,7 @@ trait HasColumns
     public function removeColumn(...$names): static
     {
         foreach ($names as $name) {
+            $this->columnsConfigured = true;
             // @phpstan-ignore-next-line
             $this->collection = $this->collection->filter(fn (Column $column) => $column->name !== $name)->flatten();
         }
