@@ -14,6 +14,7 @@ trait HasOptions
     use Options\HasColumns;
     use Options\HasFeatures;
     use Options\HasInternationalisation;
+    use Options\HasRows;
     use Options\Plugins\AutoFill;
     use Options\Plugins\Buttons;
     use Options\Plugins\ColReorder;

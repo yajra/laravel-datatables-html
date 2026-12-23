@@ -48,6 +48,11 @@ class Builder
     public Collection $collection;
 
     /**
+     * @var Collection<int, Row>
+     */
+    public Collection $rows;
+
+    /**
      * @var array<string, string|null>
      */
     protected array $tableAttributes = [];
@@ -71,6 +76,7 @@ class Builder
         $defaults = $this->config->get('datatables-html.table', []);
 
         $this->collection = new Collection;
+        $this->rows = new Collection;
         $this->tableAttributes = $defaults;
     }
 
@@ -187,6 +193,19 @@ class Builder
 
         $tableHtml .= '<thead'.($this->getTheadClass() ?? '').'>';
         $tableHtml .= '<tr>'.implode('', $th).'</tr>'.$searchHtml.'</thead>';
+
+        if (($this->attributes['serverSide'] ?? null) === false) {
+            $tableHtml .= '<tbody>';
+            foreach ($this->getRows() as $row) {
+                $tableHtml .= '<tr'.$this->html->attributes($row->get('attributes', [])).'>';
+                foreach ($this->getColumns() as $column) {
+                    $cell = $row->getCell($column);
+                    $tableHtml .= '<td'.$this->html->attributes($cell?->get('attributes', []) ?? []).'>'.$cell?->toHtml().'</td>';
+                }
+                $tableHtml .= '</tr>';
+            }
+            $tableHtml .= '</tbody>';
+        }
 
         if ($drawFooter) {
             $tf = $this->compileTableFooter();
