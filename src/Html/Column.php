@@ -36,6 +36,7 @@ use Yajra\DataTables\Html\Options\Plugins;
 class Column extends Fluent
 {
     use HasAuthorizations;
+    use HasColumnCallbacks;
     use Plugins\ColumnControl;
     use Plugins\SearchPanes;
 

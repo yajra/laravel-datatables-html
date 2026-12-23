@@ -66,6 +66,36 @@ class AppServiceProvider extends ServiceProvider
 
 And that's it! Start building out some awesome DataTables!
 
+## Server-side column callbacks
+
+Define how to edit, filter, and order a column alongside its HTML options.
+
+```php
+use App\Models\User;
+use Yajra\DataTables\Html\Column;
+
+$column = Column::make('name', 'users.last_name')
+    ->editColumn(fn (User $user) => $user->first_name.' '.$user->last_name)
+    ->filterColumn(fn ($query, $keyword) => $query->where('users.last_name', 'like', $keyword.'%'))
+    ->orderColumn(fn ($query, $direction) => $query->orderBy('users.last_name', $direction)
+        ->orderBy('users.first_name', $direction));
+```
+
+The edit callback writes to the response `data` key (`name`). Filtering and ordering use the query `name` (`users.last_name`) on Eloquent and query builder tables. The short forms are `edit()`, `filter()`, and `order()`. These PHP callbacks stay out of the generated JavaScript.
+
+The [Buttons service](https://github.com/yajra/laravel-datatables-buttons#server-side-column-callbacks) registers these callbacks automatically when you use a compatible version. To build a response without the service, apply the callbacks before generating JSON.
+
+```php
+use Yajra\DataTables\Facades\DataTables;
+use Yajra\DataTables\Html\Builder;
+
+$builder = app(Builder::class)->columns([$column]);
+$dataTable = DataTables::eloquent(User::query());
+$builder->applyColumnCallbacks($dataTable);
+
+return $dataTable->toJson();
+```
+
 ## Contributing
 
 Please see [CONTRIBUTING](https://github.com/yajra/laravel-datatables-html/blob/master/.github/CONTRIBUTING.md) for details.

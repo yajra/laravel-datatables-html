@@ -4,6 +4,7 @@ namespace Yajra\DataTables\Html\Options;
 
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Collection;
+use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\Html\Column;
 
 /**
@@ -167,6 +168,16 @@ trait HasColumns
     public function getColumns(): Collection
     {
         return $this->collection;
+    }
+
+    /**
+     * Register server-side callbacks from the configured columns.
+     */
+    public function applyColumnCallbacks(DataTableAbstract $dataTable): void
+    {
+        foreach ($this->getColumns() as $column) {
+            $column->applyCallbacks($dataTable);
+        }
     }
 
     /**
