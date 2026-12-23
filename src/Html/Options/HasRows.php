@@ -24,8 +24,10 @@ trait HasRows
 
         foreach ($rows as $key => $value) {
             if (! $value instanceof Row) {
-                if (array_key_exists('cells', $value)) {
-                    $cells = $value['cells'];
+                $cells = $value['cells'] ?? null;
+
+                // Only an array or collection under "cells" makes a structured row; otherwise "cells" is a column.
+                if (is_array($cells) || $cells instanceof Collection) {
                     $attributes = $value['attributes'] ?? [];
                 } else {
                     $cells = $value;
@@ -42,14 +44,14 @@ trait HasRows
     }
 
     /**
-     * @param  Collection<array-key, Row>|array<array-key, Row>  $rows
+     * Set the static rows from an array or a collection, normalized like rows().
+     *
+     * @param  Collection<array-key, mixed>|array<array-key, mixed>  $rows
      * @return $this
      */
     public function setRows(Collection|array $rows): static
     {
-        $this->rows = collect($rows)->values();
-
-        return $this;
+        return $this->rows(Collection::unwrap($rows));
     }
 
     /**

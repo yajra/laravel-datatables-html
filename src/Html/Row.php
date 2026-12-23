@@ -69,11 +69,13 @@ class Row extends Fluent
     }
 
     /**
-     * The cell for a column, matched by the column's data.
+     * The cell for a column, matched by the column's data (the "_" key of orthogonal data).
      */
     public function getCell(Column $column): ?Cell
     {
-        return $this->cells->get($column->data);
+        $data = $column->data;
+
+        return $this->cells->get(is_array($data) ? ($data['_'] ?? $column->name) : $data);
     }
 
     /**

@@ -58,6 +58,58 @@ class StaticRowsTest extends TestCase
         $this->assertStringNotContainsString('<tbody>', $html);
     }
 
+    #[Test]
+    public function set_rows_normalizes_an_array_of_arrays()
+    {
+        $html = $this->getHtmlBuilder()
+            ->serverSide(false)
+            ->columns([Column::make('name')])
+            ->setRows([['name' => 'Ada']])
+            ->table()
+            ->toHtml();
+
+        $this->assertStringContainsString('<tbody><tr><td>Ada</td></tr></tbody>', $html);
+    }
+
+    #[Test]
+    public function set_rows_normalizes_a_collection_of_arrays_and_rows()
+    {
+        $html = $this->getHtmlBuilder()
+            ->serverSide(false)
+            ->columns([Column::make('name')])
+            ->setRows(collect([['name' => 'Ada'], Row::make([], ['name' => 'Bob'])]))
+            ->table()
+            ->toHtml();
+
+        $this->assertStringContainsString('<tbody><tr><td>Ada</td></tr><tr><td>Bob</td></tr></tbody>', $html);
+    }
+
+    #[Test]
+    public function it_renders_the_default_key_of_orthogonal_column_data()
+    {
+        $html = $this->getHtmlBuilder()
+            ->serverSide(false)
+            ->columns([Column::make('price')->data(['_' => 'price.display', 'sort' => 'price.@data-order'])])
+            ->rows([['price.display' => '$10']])
+            ->table()
+            ->toHtml();
+
+        $this->assertStringContainsString('<tbody><tr><td>$10</td></tr></tbody>', $html);
+    }
+
+    #[Test]
+    public function a_regular_column_named_cells_is_not_a_structured_row()
+    {
+        $html = $this->getHtmlBuilder()
+            ->serverSide(false)
+            ->columns([Column::make('name'), Column::make('cells')])
+            ->rows([['name' => 'Example', 'cells' => 42]])
+            ->table()
+            ->toHtml();
+
+        $this->assertStringContainsString('<tbody><tr><td>Example</td><td>42</td></tr></tbody>', $html);
+    }
+
     /**
      * @param  array<array-key, mixed>  $rows
      */
