@@ -305,6 +305,21 @@ class BuilderTest extends TestCase
     }
 
     #[Test]
+    public function it_remembers_an_explicit_column_selection_even_when_no_columns_remain(): void
+    {
+        $builder = $this->getHtmlBuilder();
+        $this->assertFalse($builder->columnsConfigured);
+
+        $builder->columns([Column::make('email')->authorized(false)]);
+        $this->assertTrue($builder->columnsConfigured);
+        $this->assertEmpty($builder->getColumns());
+
+        $builder = $this->getHtmlBuilder()->add(Column::make('name'))->removeColumn('name');
+        $this->assertTrue($builder->columnsConfigured);
+        $this->assertEmpty($builder->getColumns());
+    }
+
+    #[Test]
     public function it_can_set_template_data(): void
     {
         $builder = $this->getHtmlBuilder()

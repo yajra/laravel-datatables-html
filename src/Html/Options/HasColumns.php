@@ -15,6 +15,11 @@ use Yajra\DataTables\Html\Column;
 trait HasColumns
 {
     /**
+     * An explicit selection can be empty after checking column permissions.
+     */
+    public bool $columnsConfigured = false;
+
+    /**
      * Set columnDefs option value.
      *
      * @return $this
@@ -75,6 +80,7 @@ trait HasColumns
      */
     public function columns(array $columns): static
     {
+        $this->columnsConfigured = true;
         $this->collection = new Collection;
 
         foreach ($columns as $key => $value) {
@@ -189,6 +195,7 @@ trait HasColumns
     public function removeColumn(...$names): static
     {
         foreach ($names as $name) {
+            $this->columnsConfigured = true;
             // @phpstan-ignore-next-line
             $this->collection = $this->collection->filter(fn (Column $column) => $column->name !== $name)->flatten();
         }

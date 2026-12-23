@@ -85,6 +85,8 @@ The edit callback writes to the response `data` key (`name`). Filtering and orde
 
 You can shorten calls with closures to `edit()`, `filter()`, and `order()`. Registered macros take precedence over these shortcuts. Strings and other attribute values keep their usual Fluent behavior. Use the full method names for string callables. Server-side callbacks stay out of the generated JavaScript.
 
+The builder remembers explicit column selections even when every column is removed or denied. This prevents the Buttons service from restoring default columns in their place.
+
 The [Buttons service](https://github.com/yajra/laravel-datatables-buttons#server-side-column-callbacks) registers these callbacks automatically when you use a compatible version. To build a response without the service, apply the callbacks before generating JSON.
 
 ```php
