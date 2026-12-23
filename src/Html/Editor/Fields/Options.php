@@ -107,6 +107,8 @@ class Options extends Collection
      *
      * @param  TValue  $value
      * @param  TKey  $key
+     *
+     * @phpstan-this-out static<TKey|int, TValue>
      */
     public function prepend($value, $key = null): static
     {
