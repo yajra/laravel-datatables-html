@@ -5,6 +5,7 @@ namespace Yajra\DataTables\Html\Tests\Html\Column;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Yajra\DataTables\CollectionDataTable;
 use Yajra\DataTables\Html\Column;
 use Yajra\DataTables\Html\Tests\TestCase;
@@ -51,6 +52,44 @@ class ColumnCallbacksTest extends TestCase
         $this->assertSame('RECORD-9', $result['data'][0]['name']);
         $this->assertSame('RECORD-10', $result['data'][1]['name']);
         $this->assertArrayNotHasKey('users', $result['data'][0]);
+    }
+
+    #[Test]
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function it_filters_by_the_source_and_orders_by_the_alias_for_an_as_expression(bool $global): void
+    {
+        request()->merge([
+            'columns' => [['data' => 'display', 'name' => 'users.name AS display', 'search' => ['value' => $global ? '' : '9']]],
+            'search' => ['value' => $global ? '9' : ''],
+            'order' => [['column' => 0, 'dir' => 'desc']],
+        ]);
+
+        $column = Column::make('display', 'users.name AS display')
+            ->filter(fn (Builder $query, $keyword) => $query->where('id', '>=', $keyword))
+            ->order(fn (Builder $query, $direction) => $query->orderBy('id', $direction));
+        $table = new QueryDataTable(DB::table('users')->select('id', 'users.name as display'));
+        $column->applyCallbacks($table);
+
+        $result = $table->toArray();
+        $this->assertSame(12, $result['recordsFiltered']);
+        $this->assertSame('Record-20', $result['data'][0]['display']);
+    }
+
+    #[Test]
+    public function it_preserves_fluent_attributes_and_macros_with_the_same_names_as_shortcuts(): void
+    {
+        $column = Column::make('name')->filter(false)->order('desc')->edit(true);
+        $this->assertFalse($column->filter);
+        $this->assertSame('desc', $column->order);
+        $this->assertTrue($column->edit);
+
+        Column::macro('filter', fn ($callback) => $callback());
+        try {
+            $this->assertSame('macro', $column->filter(fn () => 'macro'));
+        } finally {
+            Column::flushMacros();
+        }
     }
 
     #[Test]

@@ -81,7 +81,9 @@ $column = Column::make('name', 'users.last_name')
         ->orderBy('users.first_name', $direction));
 ```
 
-The edit callback writes to the response `data` key (`name`). Filtering and ordering use the query `name` (`users.last_name`) on Eloquent and query builder tables. The short forms are `edit()`, `filter()`, and `order()`. These PHP callbacks stay out of the generated JavaScript.
+The edit callback writes to the response `data` key (`name`). Filtering and ordering use the query `name` (`users.last_name`) on Eloquent and query builder tables. For a name like `users.last_name AS surname`, filtering uses `users.last_name` and ordering uses `surname`.
+
+You can shorten calls with closures to `edit()`, `filter()`, and `order()`. Registered macros take precedence over these shortcuts. Strings and other attribute values keep their usual Fluent behavior. Use the full method names for string callables. Server-side callbacks stay out of the generated JavaScript.
 
 The [Buttons service](https://github.com/yajra/laravel-datatables-buttons#server-side-column-callbacks) registers these callbacks automatically when you use a compatible version. To build a response without the service, apply the callbacks before generating JSON.
 

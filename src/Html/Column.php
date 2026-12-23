@@ -31,6 +31,10 @@ use Yajra\DataTables\Html\Options\Plugins;
  * @property string $exportFormat
  * @property callable $exportRender
  *
+ * @method $this edit(callable $callback)
+ * @method $this filter(callable $callback)
+ * @method $this order(callable $callback)
+ *
  * @see https://datatables.net/reference/option/#columns
  */
 class Column extends Fluent

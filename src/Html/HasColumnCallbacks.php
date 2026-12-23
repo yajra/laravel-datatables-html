@@ -5,6 +5,7 @@ namespace Yajra\DataTables\Html;
 use Closure;
 use Yajra\DataTables\DataTableAbstract;
 use Yajra\DataTables\QueryDataTable;
+use Yajra\DataTables\Utilities\Helper;
 
 trait HasColumnCallbacks
 {
@@ -45,19 +46,22 @@ trait HasColumnCallbacks
         return $this;
     }
 
-    public function edit(callable $callback): static
+    /**
+     * Keep existing macros and fluent attributes available under the short names.
+     *
+     * @param  string  $method
+     * @param  array  $parameters
+     */
+    public function __call($method, $parameters)
     {
-        return $this->editColumn($callback);
-    }
+        if (in_array($method, ['edit', 'filter', 'order'], true) && ! static::hasMacro($method) && count($parameters) === 1) {
+            $callback = reset($parameters);
+            if (! is_string($callback) && is_callable($callback)) {
+                return $this->{$method.'Column'}($callback);
+            }
+        }
 
-    public function filter(callable $callback): static
-    {
-        return $this->filterColumn($callback);
-    }
-
-    public function order(callable $callback): static
-    {
-        return $this->orderColumn($callback);
+        return parent::__call($method, $parameters);
     }
 
     /**
@@ -85,12 +89,14 @@ trait HasColumnCallbacks
             return;
         }
 
+        // Core resolves SQL aliases to the source for searches and the alias for sorting.
+        $hasAlias = stripos($name, ' as ') !== false;
         if ($this->filterCallback !== null) {
-            $dataTable->filterColumn($name, $this->filterCallback);
+            $dataTable->filterColumn($hasAlias ? Helper::extractColumnName($name, false) : $name, $this->filterCallback);
         }
 
         if ($this->orderCallback !== null) {
-            $dataTable->orderColumn($name, $this->orderCallback);
+            $dataTable->orderColumn($hasAlias ? Helper::extractColumnName($name, true) : $name, $this->orderCallback);
         }
     }
 }
